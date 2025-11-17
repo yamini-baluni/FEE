@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - Medora Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'medora': {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="navigation.js"></script>
+</head>
+<body class="min-h-screen bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-medora-500 to-medora-600 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white bg-opacity-20 rounded-xl flex items-center justify-center cursor-pointer" onclick="goToDashboard()">
+                        <span class="text-white font-bold text-xl">M</span>
+                    </div>
+                    <span class="text-2xl font-bold cursor-pointer" onclick="goToDashboard()">Appointments</span>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <a href="dashboard.html" class="bg-white bg-opacity-20 text-white px-4 py-2 rounded-lg hover:bg-opacity-30 transition-all duration-200">
+                        ← Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header with Stats -->
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6">Appointment Management</h2>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Total Appointments</h3>
+                    <p id="totalAppointments" class="text-3xl font-bold text-medora-600">0</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Today</h3>
+                    <p id="todayAppointments" class="text-3xl font-bold text-green-600">0</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Pending</h3>
+                    <p id="pendingAppointments" class="text-3xl font-bold text-orange-600">0</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Completed</h3>
+                    <p id="completedAppointments" class="text-3xl font-bold text-blue-600">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="flex flex-col md:flex-row gap-4 flex-1">
+                    <select id="status-filter" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-medora-500 focus:border-transparent">
+                        <option value="">All Status</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    
+                    <select id="doctor-filter" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-medora-500 focus:border-transparent">
+                        <option value="">All Doctors</option>
+                        <!-- Doctor options will be populated dynamically -->
+                    </select>
+                    
+                    <input type="date" id="date-filter" class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-medora-500 focus:border-transparent">
+                </div>
+                
+                <div class="flex gap-4">
+                    <input type="text" id="search-input" placeholder="Search patients..." class="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-medora-500 focus:border-transparent">
+                    <button onclick="filterAppointments()" class="bg-medora-600 text-white px-6 py-3 rounded-lg hover:bg-medora-700 transition-colors duration-200">
+                        Filter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments Table -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="appointments-table">
+                        <!-- Sample appointment rows -->
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <div class="h-10 w-10 rounded-full bg-medora-100 flex items-center justify-center">
+                                            <span class="text-medora-600 font-medium">JD</span>
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">John Doe</div>
+                                        <div class="text-sm text-gray-500">Cardiology</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Dr. Sarah Johnson</div>
+                                <div class="text-sm text-gray-500">Cardiologist</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Aug 31, 2025</div>
+                                <div class="text-sm text-gray-500">9:00 AM</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                    Confirmed
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button onclick="viewAppointment(1)" class="text-medora-600 hover:text-medora-900 mr-3">View</button>
+                                <button onclick="editAppointment(1)" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                                <button onclick="cancelAppointment(1)" class="text-red-600 hover:text-red-900">Cancel</button>
+                            </td>
+                        </tr>
+                        
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                            <span class="text-green-600 font-medium">JS</span>
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">Jane Smith</div>
+                                        <div class="text-sm text-gray-500">Dermatology</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Dr. Emily Chen</div>
+                                <div class="text-sm text-gray-500">Dermatologist</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Aug 31, 2025</div>
+                                <div class="text-sm text-gray-500">10:30 AM</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                    Scheduled
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button onclick="viewAppointment(2)" class="text-medora-600 hover:text-medora-900 mr-3">View</button>
+                                <button onclick="editAppointment(2)" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                                <button onclick="cancelAppointment(2)" class="text-red-600 hover:text-red-900">Cancel</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Showing <span id="showingFrom" class="font-medium">0</span> to <span id="showingTo" class="font-medium">0</span> of <span id="totalResults" class="font-medium">0</span> results
+                </div>
+                <div class="flex space-x-2" id="paginationButtons">
+                    <!-- Pagination buttons will be generated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get JWT token from localStorage
+        function getAuthToken() {
+            return localStorage.getItem('access_token');
+        }
+
+        let allAppointments = [];
+
+        // Load appointments
+        async function loadAppointments() {
+            const token = getAuthToken();
+            if (!token) {
+                window.location.href = '/app/static/login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/appointments', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    allAppointments = data.appointments || [];
+                    updateStats(allAppointments);
+                    populateDoctorFilter(allAppointments);
+                    displayAppointments(allAppointments);
+                } else {
+                    console.error('Error loading appointments');
+                }
+            } catch (error) {
+                console.error('Error loading appointments:', error);
+            }
+        }
+        
+        // Populate doctor filter with unique doctor names
+        function populateDoctorFilter(appointments) {
+            const doctorFilter = document.getElementById('doctor-filter');
+            const uniqueDoctors = [...new Set(appointments.map(apt => apt.doctor_name).filter(name => name))];
+            
+            // Clear existing options except "All Doctors"
+            doctorFilter.innerHTML = '<option value="">All Doctors</option>';
+            
+            // Add unique doctors
+            uniqueDoctors.forEach(doctor => {
+                const option = document.createElement('option');
+                option.value = doctor;
+                option.textContent = doctor;
+                doctorFilter.appendChild(option);
+            });
+        }
+
+        // Update statistics
+        function updateStats(appointments) {
+            const today = new Date().toISOString().split('T')[0];
+            const todayCount = appointments.filter(apt => {
+                const aptDate = new Date(apt.appointment_date).toISOString().split('T')[0];
+                return aptDate === today;
+            }).length;
+
+            const pendingCount = appointments.filter(apt => apt.status === 'scheduled' || apt.status === 'Scheduled').length;
+            const completedCount = appointments.filter(apt => apt.status === 'completed' || apt.status === 'Completed').length;
+
+            document.getElementById('totalAppointments').textContent = appointments.length;
+            document.getElementById('todayAppointments').textContent = todayCount;
+            document.getElementById('pendingAppointments').textContent = pendingCount;
+            document.getElementById('completedAppointments').textContent = completedCount;
+            
+            // Update pagination
+            updatePagination(appointments.length);
+        }
+        
+        // Update pagination
+        function updatePagination(total) {
+            document.getElementById('totalResults').textContent = total;
+            const showing = Math.min(10, total);
+            document.getElementById('showingFrom').textContent = total > 0 ? '1' : '0';
+            document.getElementById('showingTo').textContent = showing;
+        }
+
+        // Display appointments
+        function displayAppointments(appointments) {
+            const tbody = document.getElementById('appointments-table');
+            
+            if (appointments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No appointments found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = appointments.map(apt => {
+                const date = new Date(apt.appointment_date);
+                const patientName = apt.patient?.full_name || apt.patient?.first_name + ' ' + apt.patient?.last_name || 'Patient';
+                const initials = patientName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+                const statusClass = apt.status === 'scheduled' || apt.status === 'Scheduled' ? 'bg-yellow-100 text-yellow-800' :
+                                  apt.status === 'completed' || apt.status === 'Completed' ? 'bg-green-100 text-green-800' :
+                                  apt.status === 'cancelled' || apt.status === 'Cancelled' ? 'bg-red-100 text-red-800' :
+                                  'bg-blue-100 text-blue-800';
+
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-10 w-10">
+                                    <div class="h-10 w-10 rounded-full bg-medora-100 flex items-center justify-center">
+                                        <span class="text-medora-600 font-medium">${initials}</span>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">${patientName}</div>
+                                    <div class="text-sm text-gray-500">${apt.appointment_type || 'Consultation'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${apt.doctor_name || 'Doctor'}</div>
+                            <div class="text-sm text-gray-500">${apt.appointment_type || 'Consultation'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${date.toLocaleDateString()}</div>
+                            <div class="text-sm text-gray-500">${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${statusClass}">
+                                ${apt.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="viewAppointment(${apt.id})" class="text-medora-600 hover:text-medora-900 mr-3">View</button>
+                            ${apt.status !== 'completed' && apt.status !== 'Completed' ? 
+                                `<button onclick="cancelAppointment(${apt.id})" class="text-red-600 hover:text-red-900">Cancel</button>` : 
+                                ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Filter appointments based on selected criteria
+        function filterAppointments() {
+            const status = document.getElementById('status-filter').value;
+            const doctor = document.getElementById('doctor-filter').value;
+            const date = document.getElementById('date-filter').value;
+            const search = document.getElementById('search-input').value.toLowerCase();
+
+            let filtered = [...allAppointments];
+
+            if (status) {
+                filtered = filtered.filter(apt => apt.status.toLowerCase() === status.toLowerCase());
+            }
+            
+            if (doctor) {
+                filtered = filtered.filter(apt => apt.doctor_name === doctor);
+            }
+
+            if (date) {
+                const filterDate = new Date(date).toISOString().split('T')[0];
+                filtered = filtered.filter(apt => {
+                    const aptDate = new Date(apt.appointment_date).toISOString().split('T')[0];
+                    return aptDate === filterDate;
+                });
+            }
+
+            if (search) {
+                filtered = filtered.filter(apt => {
+                    const patientName = apt.patient?.full_name || '';
+                    const doctorName = apt.doctor_name || '';
+                    return patientName.toLowerCase().includes(search) || 
+                           doctorName.toLowerCase().includes(search) ||
+                           (apt.appointment_type || '').toLowerCase().includes(search);
+                });
+            }
+
+            displayAppointments(filtered);
+            updatePagination(filtered.length);
+        }
+
+        // View appointment details
+        function viewAppointment(id) {
+            const apt = allAppointments.find(a => a.id === id);
+            if (apt) {
+                const date = new Date(apt.appointment_date);
+                alert(`Appointment Details:\n\nDoctor: ${apt.doctor_name}\nDate: ${date.toLocaleDateString()}\nTime: ${date.toLocaleTimeString()}\nType: ${apt.appointment_type || 'Consultation'}\nStatus: ${apt.status}\n${apt.symptoms ? 'Symptoms: ' + apt.symptoms : ''}`);
+            }
+        }
+
+        // Cancel appointment
+        async function cancelAppointment(id) {
+            if (!confirm('Are you sure you want to cancel this appointment?')) {
+                return;
+            }
+
+            const token = getAuthToken();
+            if (!token) return;
+
+            try {
+                const response = await fetch(`/api/appointments/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: 'cancelled' })
+                });
+
+                if (response.ok) {
+                    alert('Appointment cancelled successfully!');
+                    await loadAppointments();
+                } else {
+                    alert('Error cancelling appointment');
+                }
+            } catch (error) {
+                console.error('Error cancelling appointment:', error);
+                alert('Error cancelling appointment');
+            }
+        }
+
+        // Set today's date as default for date filter
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date-filter').value = today;
+            loadAppointments();
+        });
+
+        // Add event listeners for filters
+        document.getElementById('status-filter').addEventListener('change', filterAppointments);
+        document.getElementById('doctor-filter').addEventListener('change', filterAppointments);
+        document.getElementById('date-filter').addEventListener('change', filterAppointments);
+        document.getElementById('search-input').addEventListener('input', filterAppointments);
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing - Medora Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'medora-blue': '#1e40af',
+                        'medora-green': '#059669'
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="navigation.js"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-medora-blue cursor-pointer" onclick="goToDashboard()">Medora</h1>
+                    <span class="ml-3 text-sm text-gray-500">Billing System</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="patient-dashboard.html" class="text-gray-700 hover:text-medora-blue px-3 py-2 rounded-md text-sm font-medium transition-colors">Dashboard</a>
+                    <a href="patient-dashboard.html" class="bg-red-500 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-red-600 transition-colors">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-16 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Page Header -->
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Billing & Payments</h2>
+                <p class="text-gray-600">Manage your medical bills and payments</p>
+            </div>
+
+            <!-- Billing Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-blue-100 rounded-lg">
+                            <svg class="w-6 h-6 text-medora-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Bills</p>
+                            <p id="totalBills" class="text-2xl font-semibold text-gray-900">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-green-100 rounded-lg">
+                            <svg class="w-6 h-6 text-medora-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Paid</p>
+                            <p id="paidBills" class="text-2xl font-semibold text-gray-900">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-yellow-100 rounded-lg">
+                            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Pending</p>
+                            <p id="pendingBills" class="text-2xl font-semibold text-gray-900">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-2 bg-red-100 rounded-lg">
+                            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Amount</p>
+                            <p id="totalAmount" class="text-2xl font-semibold text-gray-900">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Billing Table -->
+            <div class="bg-white rounded-lg shadow">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                        <h3 class="text-lg font-semibold text-gray-900">Billing History</h3>
+                        <div class="mt-2 sm:mt-0 flex space-x-2">
+                            <input type="text" id="bill-search" placeholder="Search bills..." 
+                                   class="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-medora-blue focus:border-medora-blue">
+                            <select id="bill-status-filter" class="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-medora-blue focus:border-medora-blue">
+                                <option value="">All Status</option>
+                                <option value="paid">Paid</option>
+                                <option value="unpaid">Unpaid</option>
+                                <option value="overdue">Overdue</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Bill ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Appointment ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Service</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <!-- Bills will be loaded here -->
+                            <tr>
+                                <td colspan="7" class="px-6 py-4 text-center text-gray-500">Loading bills...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="mt-8 bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Payment Summary</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-3">Payment Methods</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <input type="radio" id="credit-card" name="payment-method" value="credit-card" class="text-medora-blue focus:ring-medora-blue">
+                                <label for="credit-card" class="text-sm text-gray-700">Credit/Debit Card</label>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <input type="radio" id="bank-transfer" name="payment-method" value="bank-transfer" class="text-medora-blue focus:ring-medora-blue">
+                                <label for="bank-transfer" class="text-sm text-gray-700">Bank Transfer</label>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <input type="radio" id="insurance" name="payment-method" value="insurance" class="text-medora-blue focus:ring-medora-blue">
+                                <label for="insurance" class="text-sm text-gray-700">Insurance</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-3">Recent Payments</h4>
+                        <div id="recentPayments" class="space-y-2">
+                            <p class="text-sm text-gray-500">No recent payments</p>
+                        </div>
+                        <div class="border-t pt-2 mt-2">
+                            <div class="flex justify-between font-medium">
+                                <span>Total Paid</span>
+                                <span id="totalPaid" class="text-medora-green">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Payment Details</h3>
+                    <button id="close-payment-modal" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="mb-4">
+                    <p class="text-sm text-gray-600">Bill ID: <span id="modal-bill-id" class="font-medium text-gray-900"></span></p>
+                    <p class="text-sm text-gray-600">Amount: <span id="modal-amount" class="font-medium text-gray-900"></span></p>
+                </div>
+                
+                <form id="payment-form" class="space-y-4">
+                    <div>
+                        <label for="card-number" class="block text-sm font-medium text-gray-700">Card Number</label>
+                        <input type="text" id="card-number" name="card-number" placeholder="1234 5678 9012 3456" required 
+                               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-medora-blue focus:border-medora-blue">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="expiry-date" class="block text-sm font-medium text-gray-700">Expiry Date</label>
+                            <input type="text" id="expiry-date" name="expiry-date" placeholder="MM/YY" required 
+                                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-medora-blue focus:border-medora-blue">
+                        </div>
+                        <div>
+                            <label for="cvv" class="block text-sm font-medium text-gray-700">CVV</label>
+                            <input type="text" id="cvv" name="cvv" placeholder="123" required 
+                                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-medora-blue focus:border-medora-blue">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="card-holder" class="block text-sm font-medium text-gray-700">Card Holder Name</label>
+                        <input type="text" id="card-holder" name="card-holder" placeholder="John Doe" required 
+                               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-medora-blue focus:border-medora-blue">
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button type="submit" class="flex-1 bg-medora-green text-white py-2 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-medora-green transition-colors">
+                            Pay Now
+                        </button>
+                        <button type="button" id="cancel-payment" class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 focus:outline-none transition-colors">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for billing functionality -->
+    <script>
+        // Get JWT token from localStorage
+        function getAuthToken() {
+            return localStorage.getItem('access_token');
+        }
+
+        let allBills = [];
+
+        // Load bills
+        async function loadBills() {
+            const token = getAuthToken();
+            if (!token) {
+                window.location.href = '/app/static/login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/bills', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    allBills = data.bills || [];
+                    displayBills(allBills);
+                    updateStats(allBills);
+                } else {
+                    console.error('Error loading bills');
+                }
+            } catch (error) {
+                console.error('Error loading bills:', error);
+            }
+        }
+
+        // Display bills
+        function displayBills(bills) {
+            const tbody = document.querySelector('tbody');
+            if (!tbody) return;
+            
+            if (bills.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">No bills found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = bills.map(bill => {
+                const date = new Date(bill.service_date);
+                const statusClass = bill.status === 'paid' ? 'bg-green-100 text-green-800' :
+                                  bill.status === 'overdue' ? 'bg-red-100 text-red-800' :
+                                  'bg-yellow-100 text-yellow-800';
+
+                return `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${bill.bill_id}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${bill.appointment_id ? 'A' + bill.appointment_id : '—'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${bill.service_name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${date.toLocaleDateString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">$${parseFloat(bill.amount).toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full ${statusClass}">${bill.status}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            ${bill.status !== 'paid' ? 
+                                `<button onclick="showPaymentModal('${bill.bill_id}', ${parseFloat(bill.amount)})" class="text-medora-green hover:text-green-700 mr-3">Pay Now</button>` : 
+                                ''}
+                            <button onclick="downloadBill(${bill.id})" class="text-medora-blue hover:text-blue-700 mr-3">View</button>
+                            <button onclick="downloadBill(${bill.id})" class="text-gray-600 hover:text-gray-900">Download</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update stats
+        function updateStats(bills) {
+            const totalBills = bills.length;
+            const paidBills = bills.filter(b => b.status === 'paid').length;
+            const pendingBills = bills.filter(b => b.status === 'unpaid').length;
+            const overdueBills = bills.filter(b => b.status === 'overdue').length;
+            const totalAmount = bills.reduce((sum, b) => sum + parseFloat(b.amount), 0);
+            const totalPaid = bills.filter(b => b.status === 'paid').reduce((sum, b) => sum + parseFloat(b.amount), 0);
+            const paidBillsList = bills.filter(b => b.status === 'paid').slice(0, 5);
+
+            // Update summary cards
+            document.getElementById('totalBills').textContent = totalBills;
+            document.getElementById('paidBills').textContent = paidBills;
+            document.getElementById('pendingBills').textContent = pendingBills;
+            document.getElementById('totalAmount').textContent = `$${totalAmount.toFixed(2)}`;
+            
+            // Update recent payments
+            const recentPaymentsContainer = document.getElementById('recentPayments');
+            if (paidBillsList.length === 0) {
+                recentPaymentsContainer.innerHTML = '<p class="text-sm text-gray-500">No recent payments</p>';
+            } else {
+                recentPaymentsContainer.innerHTML = paidBillsList.map(bill => {
+                    return `
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">${bill.service_name}</span>
+                            <span class="font-medium text-gray-900">$${parseFloat(bill.amount).toFixed(2)}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            document.getElementById('totalPaid').textContent = `$${totalPaid.toFixed(2)}`;
+        }
+
+        // Download bill PDF
+        async function downloadBill(billId) {
+            const token = getAuthToken();
+            if (!token) return;
+
+            try {
+                const response = await fetch(`/api/bills/${billId}/download`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `bill_${billId}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Error downloading bill');
+                }
+            } catch (error) {
+                console.error('Error downloading bill:', error);
+                alert('Error downloading bill');
+            }
+        }
+
+        // Payment modal functionality
+        const paymentModal = document.getElementById('payment-modal');
+        const closePaymentModal = document.getElementById('close-payment-modal');
+        const cancelPayment = document.getElementById('cancel-payment');
+
+        function showPaymentModal(billId, amount) {
+            document.getElementById('modal-bill-id').textContent = billId;
+            document.getElementById('modal-amount').textContent = `$${amount.toFixed(2)}`;
+            paymentModal.classList.remove('hidden');
+        }
+
+        closePaymentModal.addEventListener('click', () => {
+            paymentModal.classList.add('hidden');
+        });
+
+        cancelPayment.addEventListener('click', () => {
+            paymentModal.classList.add('hidden');
+        });
+
+        // Close modal when clicking outside
+        paymentModal.addEventListener('click', (e) => {
+            if (e.target === paymentModal) {
+                paymentModal.classList.add('hidden');
+            }
+        });
+
+        // Payment form submission
+        document.getElementById('payment-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const cardNumber = document.getElementById('card-number').value;
+            const expiryDate = document.getElementById('expiry-date').value;
+            const cvv = document.getElementById('cvv').value;
+            const cardHolder = document.getElementById('card-holder').value;
+            
+            if (!cardNumber || !expiryDate || !cvv || !cardHolder) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            const token = getAuthToken();
+            if (!token) return;
+
+            const billId = document.getElementById('modal-bill-id').textContent;
+            const bill = allBills.find(b => b.bill_id === billId);
+            
+            if (!bill) {
+                alert('Bill not found');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/bills/${bill.id}/pay`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        payment_method: 'credit-card'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('Payment processed successfully! Your bill has been marked as paid.');
+                    paymentModal.classList.add('hidden');
+                    document.getElementById('payment-form').reset();
+                    await loadBills();
+                } else {
+                    alert(`Error: ${data.error || 'Failed to process payment'}`);
+                }
+            } catch (error) {
+                console.error('Error processing payment:', error);
+                alert('An error occurred while processing payment. Please try again.');
+            }
+        });
+
+        // Bill search and filter functionality
+        document.getElementById('bill-search').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            // Implement search functionality
+            console.log('Searching for:', searchTerm);
+        });
+
+        document.getElementById('bill-status-filter').addEventListener('change', function(e) {
+            const status = e.target.value;
+            // Implement status filtering
+            console.log('Filtering by status:', status);
+        });
+
+        // Card number formatting
+        document.getElementById('card-number').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+
+        // Expiry date formatting
+        document.getElementById('expiry-date').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.slice(0, 2) + '/' + value.slice(2, 4);
+            }
+            e.target.value = value;
+        });
+
+        // CVV formatting
+        document.getElementById('cvv').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            e.target.value = value.slice(0, 3);
+        });
+
+        // Load bills on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBills();
+        });
+    </script>
+</body>
+</html>
